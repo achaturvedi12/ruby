@@ -1,0 +1,183 @@
+# Deployment for r1
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: r1
+  namespace: ruby
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: r1
+  template:
+    metadata:
+      labels:
+        app: r1
+    spec:
+      containers:
+      - name: r1
+        image: shaynis/r1:latest
+        env:
+        - name: NODE
+          valueFrom:
+            fieldRef:
+              fieldPath: status.hostIP
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: "http://$(NODE):4317"
+        - name: OTEL_TRACES_EXPORTER
+          value: "otlp"
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: "service.name=r1"
+        ports:
+        - containerPort: 5000
+
+---
+# Deployment for r2
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: r2
+  namespace: ruby
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: r2
+  template:
+    metadata:
+      labels:
+        app: r2
+    spec:
+      containers:
+      - name: r2
+        image: shaynis/r2:latest
+        env:
+        - name: NODE
+          valueFrom:
+            fieldRef:
+              fieldPath: status.hostIP
+        - name: DD_TRACE_AGENT_URL
+          value: "http://$(NODE):8126"
+        - name: DD_SERVICE
+          value: "r2"
+        ports:
+        - containerPort: 5000
+
+---
+# Deployment for r3
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: r3
+  namespace: ruby
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: r3
+  template:
+    metadata:
+      labels:
+        app: r3
+    spec:
+      containers:
+      - name: r3
+        image: shaynis/r3:latest
+        env:
+        - name: NODE
+          valueFrom:
+            fieldRef:
+              fieldPath: status.hostIP
+        - name: DD_TRACE_AGENT_URL
+          value: "http://$(NODE):8126"
+        - name: DD_SERVICE
+          value: "r3"
+        ports:
+        - containerPort: 5000
+
+---
+# Deployment for r4
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: r4
+  namespace: ruby
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: r4
+  template:
+    metadata:
+      labels:
+        app: r4
+    spec:
+      containers:
+      - name: r4
+        image: shaynis/r4:latest
+        env:
+        - name: NODE
+          valueFrom:
+            fieldRef:
+              fieldPath: status.hostIP
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: "http://$(NODE):4317"
+        ports:
+        - containerPort: 5000
+
+---
+# Service for r1
+apiVersion: v1
+kind: Service
+metadata:
+  name: r1
+  namespace: ruby
+spec:
+  selector:
+    app: r1
+  ports:
+  - port: 80
+    targetPort: 5000
+
+---
+# Service for r2
+apiVersion: v1
+kind: Service
+metadata:
+  name: r2
+  namespace: ruby
+spec:
+  selector:
+    app: r2
+  ports:
+  - port: 80
+    targetPort: 5000
+
+---
+# Service for r3
+apiVersion: v1
+kind: Service
+metadata:
+  name: r3
+  namespace: ruby
+spec:
+  selector:
+    app: r3
+  ports:
+  - port: 80
+    targetPort: 5000
+
+---
+# Service for r4
+apiVersion: v1
+kind: Service
+metadata:
+  name: r4
+  namespace: ruby
+spec:
+  selector:
+    app: r4
+  ports:
+  - port: 80
+    targetPort: 5000
+
